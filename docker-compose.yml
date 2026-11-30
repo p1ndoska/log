@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: log-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-prisma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prisma}
+      POSTGRES_DB: ${POSTGRES_DB:-logdb}
+    ports:
+      - "${POSTGRES_PORT:-5436}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - log-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-prisma}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        NPM_STRICT_SSL: ${NPM_STRICT_SSL:-true}
+    container_name: log-backend
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-prisma}:${POSTGRES_PASSWORD:-prisma}@log-postgres:5432/${POSTGRES_DB:-logdb}?schema=public
+      SECRET_KEY: ${SECRET_KEY:-change-me}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8084}
+    ports:
+      - "${BACKEND_PORT:-3003}:3000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - log-network
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NPM_STRICT_SSL: ${NPM_STRICT_SSL:-true}
+    container_name: log-frontend
+    ports:
+      - "${FRONTEND_PORT:-8084}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - log-network
+
+networks:
+  log-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
