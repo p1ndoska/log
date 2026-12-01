@@ -29,4 +29,8 @@ docker-compose up -d --build
 - http://localhost:8084 — сайт
 - http://localhost:3003/api/health — проверка backend и БД
 
+## Вход
+
+При первом запуске создаётся пользователь из `.env` (`INITIAL_ADMIN_EMAIL` / `INITIAL_ADMIN_PASSWORD`, по умолчанию `admin@log.local` / `admin123`). При первом входе система требует сменить пароль (минимум 8 символов, заглавная и строчная латинские буквы, цифра).
+
 Движки Prisma и корпоративные сертификаты — см. `backend/prisma-engines/README.txt` и `backend/certs/README.txt`.

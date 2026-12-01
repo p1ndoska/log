@@ -38,4 +38,4 @@ RUN mkdir -p uploads
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node ./bin/www"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node scripts/initialize-db.js && node ./bin/www"]

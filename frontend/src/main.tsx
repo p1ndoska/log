@@ -6,12 +6,22 @@ import { store } from "./store";
 import "./index.css";
 import App from "./App.tsx";
 import { Layout } from "@/components/Layout.tsx";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import LoginPage from "@/pages/LoginPage";
+import ChangePasswordPage from "@/pages/ChangePasswordPage";
 
 const router = createBrowserRouter([
+  { path: "/login", element: <LoginPage /> },
   {
-    path: "/",
-    element: <Layout />,
-    children: [{ index: true, element: <App /> }],
+    element: <ProtectedRoute />,
+    children: [
+      { path: "/change-password", element: <ChangePasswordPage /> },
+      {
+        path: "/",
+        element: <Layout />,
+        children: [{ index: true, element: <App /> }],
+      },
+    ],
   },
 ]);
 

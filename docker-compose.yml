@@ -31,6 +31,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-prisma}:${POSTGRES_PASSWORD:-prisma}@log-postgres:5432/${POSTGRES_DB:-logdb}?schema=public
       SECRET_KEY: ${SECRET_KEY:-change-me}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8084}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-admin@log.local}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-admin123}
     ports:
       - "${BACKEND_PORT:-3003}:3000"
     volumes:
