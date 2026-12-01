@@ -1,5 +1,5 @@
 # ЭТАП 1: Сборка
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 # Корневые сертификаты корпоративной сети: положите *.crt / *.cer / *.pem (Base-64) в certs/
 COPY certs/ /tmp/corp-certs/

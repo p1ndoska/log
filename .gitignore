@@ -2,9 +2,10 @@
 .env.*
 !.env.example
 node_modules
-dist
 *.log
 .idea
 .DS_Store
 backend/uploads/*
 !backend/uploads/.gitkeep
+backend/prebuilt/
+*.tar.gz
