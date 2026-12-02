@@ -20,17 +20,16 @@
 ## Запуск
 
 ```
-download-prebuilt.bat
+copy .env.example .env
+docker-compose up -d --build
 ```
-
-npm на компьютере не нужен: сайт уже собран в `frontend/dist` (приходит через `git pull`), пакеты backend скачиваются из [релиза images](https://github.com/p1ndoska/log/releases/tag/images) (только если изменились), затем запускается `docker compose up -d --build`.
 
 - http://localhost:8084 — сайт
 - http://localhost:3003/api/health — проверка backend и БД
 
-Полная сборка с npm внутри Docker: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.
+npm в Docker собирает с выключенным strict-ssl и повторами загрузок (корпоративная TLS-инспекция).
 
-После изменений в коде (в облаке): `scripts/make-prebuilt.sh`, закоммитить `frontend/dist` и `prebuilt.txt`, новый архив загрузить в релиз `images`.
+**Если npm все равно не проходит:** `download-prebuilt.bat` — сайт берется готовым из `frontend/dist`, пакеты backend скачиваются из [релиза images](https://github.com/p1ndoska/log/releases/tag/images), сборка идет без сети. После изменений в коде (в облаке): `scripts/make-prebuilt.sh`, закоммитить `frontend/dist` и `prebuilt.txt`, новый архив загрузить в релиз `images`.
 
 ## Вход
 

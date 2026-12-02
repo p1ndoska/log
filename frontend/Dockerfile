@@ -8,12 +8,13 @@ RUN find /tmp/corp-certs -type f \( -name '*.crt' -o -name '*.cer' -o -name '*.p
     rm -rf /tmp/corp-certs
 ENV NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
 COPY package*.json ./
-ARG NPM_STRICT_SSL=true
-RUN if [ "$NPM_STRICT_SSL" = "false" ]; then \
-      export NODE_TLS_REJECT_UNAUTHORIZED=0; \
-      npm config set strict-ssl false; \
-    fi && \
-    npm ci --legacy-peer-deps
+# TLS-инспекция в корпоративной сети подменяет сертификаты и рвет соединения:
+# strict-ssl выключен, загрузки повторяются (как в airport)
+RUN npm config set strict-ssl false \
+    && npm config set fetch-retries 5 \
+    && npm config set fetch-retry-mintimeout 15000 \
+    && npm config set fetch-retry-maxtimeout 120000 \
+    && npm ci --no-audit --no-fund --legacy-peer-deps
 COPY . .
 ARG VITE_API_URL=
 ENV VITE_API_URL=$VITE_API_URL

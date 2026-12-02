@@ -1,5 +1,5 @@
-# По умолчанию собирается из готовой сборки (download-prebuilt.bat), npm не нужен.
-# Полная сборка с npm: docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+# Обычная сборка: docker-compose up -d --build
+# Без npm (готовая сборка): download-prebuilt.bat
 services:
   postgres:
     image: postgres:15
@@ -22,10 +22,7 @@ services:
       retries: 5
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile.prebuilt
-      network: none
+    build: ./backend
     container_name: log-backend
     environment:
       NODE_ENV: ${NODE_ENV:-production}
@@ -47,10 +44,7 @@ services:
       - log-network
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile.prebuilt
-      network: none
+    build: ./frontend
     container_name: log-frontend
     ports:
       - "${FRONTEND_PORT:-8084}:80"

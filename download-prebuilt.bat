@@ -57,7 +57,7 @@ del "%FILE%"
 
 :start
 echo Запуск контейнеров...
-docker compose up -d --build
+docker compose -f docker-compose.yml -f docker-compose.prebuilt.yml up -d --build
 if errorlevel 1 exit /b 1
 
 echo.

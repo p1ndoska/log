@@ -15,23 +15,23 @@ ENV OPENSSL_CONF=/etc/ssl/openssl-legacy.cnf
 # Prisma engines: берутся из prisma-engines/ или скачиваются wget
 COPY docker/download-prisma-engines.sh /tmp/download-prisma-engines.sh
 COPY prisma-engines/ /tmp/local-engines/
-ARG NPM_STRICT_SSL=true
-RUN if [ "$NPM_STRICT_SSL" = "false" ]; then export WGET_INSECURE=1; fi && \
+RUN export WGET_INSECURE=1 && \
     sed -i 's/\r$//' /tmp/download-prisma-engines.sh && sh /tmp/download-prisma-engines.sh && \
     rm -rf /tmp/local-engines
 
 COPY package*.json ./
-RUN if [ "$NPM_STRICT_SSL" = "false" ]; then \
-      export NODE_TLS_REJECT_UNAUTHORIZED=0; \
-      npm config set strict-ssl false; \
-    fi && \
-    npm ci --ignore-scripts
+# TLS-инспекция в корпоративной сети подменяет сертификаты и рвет соединения:
+# strict-ssl выключен, загрузки повторяются (как в airport)
+RUN npm config set strict-ssl false \
+    && npm config set fetch-retries 5 \
+    && npm config set fetch-retry-mintimeout 15000 \
+    && npm config set fetch-retry-maxtimeout 120000 \
+    && npm ci --no-audit --no-fund --ignore-scripts
 
 COPY prisma ./prisma
 ENV PRISMA_QUERY_ENGINE_LIBRARY=/opt/prisma-engines/libquery_engine-linux-musl-openssl-3.0.x.so.node
 ENV PRISMA_SCHEMA_ENGINE_BINARY=/opt/prisma-engines/schema-engine-linux-musl-openssl-3.0.x
-RUN if [ "$NPM_STRICT_SSL" = "false" ]; then export NODE_TLS_REJECT_UNAUTHORIZED=0; fi && \
-    npx prisma generate
+RUN NODE_TLS_REJECT_UNAUTHORIZED=0 npx prisma generate
 
 COPY . .
 RUN mkdir -p uploads
